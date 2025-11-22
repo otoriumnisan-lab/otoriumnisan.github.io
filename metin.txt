@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>otoriumnisan · Yıldızlı Gökyüzü / Starry Sky Space</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #02030a;
+      --card: rgba(10, 8, 32, 0.95);
+      --glass: rgba(13, 12, 40, 0.88);
+      --accent: #ffe6b8;
+      --accent2: #a9e5ff;
+      --accent3: #f7b4ff;
+      --text: #fdfbff;
+      --muted: #b7b4dd;
+      --border: rgba(153, 140, 255, 0.55);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.95);
+      --transition: all .25s ease;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, #180c33 0, #050315 50%, #010008 100%);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Dil görünürlüğü */
+    .tr { display: block; }
+    .en { display: none; }
+    body.lang-en .tr { display: none; }
+    body.lang-en .en { display: block; }
+
+    /* YILDIZLI ARKA PLAN */
+    .stars,
+    .stars::before,
+    .stars::after {
+      position: fixed;
+      inset: 0;
+      content: "";
+      background-image:
+        radial-gradient(2px 2px at 10% 20%, rgba(255,255,255,0.9), transparent),
+        radial-gradient(1.5px 1.5px at 30% 80%, rgba(247,180,255,0.9), transparent),
+        radial-gradient(2px 2px at 80% 25%, rgba(169,229,255,0.9), transparent),
+        radial-gradient(1.5px 1.5px at 60% 60%, rgba(255,255,255,0.8), transparent),
+        radial-gradient(2px 2px at 90% 90%, rgba(255,230,184,0.8), transparent);
+      opacity: 0.5;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      z-index: 0;
+    }
+
+    .stars::before {
+      animation: moveStars 45s linear infinite;
+      opacity: 0.7;
+    }
+
+    .stars::after {
+      animation: moveStars 90s linear infinite reverse;
+      opacity: 0.3;
+    }
+
+    @keyframes moveStars {
+      from { transform: translate3d(0,0,0); }
+      to   { transform: translate3d(-150px,-80px,0); }
+    }
+
+    .page {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 22px 16px 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 15% 0, #fff5d8, transparent 60%),
+        radial-gradient(circle at 80% 100%, #f7b4ff, #7aa8ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #130c16;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .brand-text strong {
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      font-size: 11px;
+    }
+
+    .brand-text span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    nav a {
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      transition: var(--transition);
+      backdrop-filter: blur(10px);
+    }
+
+    nav a:hover {
+      border-color: rgba(255,230,184,0.9);
+      background: rgba(10, 8, 40, 0.96);
+      color: var(--text);
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      gap: 4px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(153,140,255,0.7);
+      padding: 2px;
+      background: rgba(8,7,30,0.9);
+      backdrop-filter: blur(10px);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .lang-btn.active {
+      background: radial-gradient(circle at 0 0, #fff4d8, #f7b4ff);
+      color: #1b1020;
+      font-weight: 600;
+      box-shadow: 0 0 12px rgba(0,0,0,0.8);
+    }
+
+    /* HERO */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 26px;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(180,162,255,0.7);
+      background: rgba(8, 7, 30, 0.96);
+      backdrop-filter: blur(12px);
+      margin-bottom: 14px;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 6px rgba(255,230,184,0.35);
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 4.4vw, 36px);
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(120deg, var(--accent), var(--accent2), var(--accent3));
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      max-width: 500px;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .hero-tag {
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(130,121,210,0.85);
+      background: rgba(10, 8, 38, 0.96);
+      color: var(--muted);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .btn-primary {
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: radial-gradient(circle at 0 0, #fff4d8, #f7b4ff);
+      color: #1b1020;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px) scale(1.01);
+      box-shadow: 0 30px 85px rgba(0,0,0,0.98);
+    }
+
+    .btn-ghost {
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(130,121,210,0.9);
+      background: rgba(8, 6, 28, 0.96);
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(255,230,184,0.85);
+      color: var(--text);
+    }
+
+    .hero-note {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .hero-visual {
+      border-radius: var(--radius-lg);
+      background:
+        radial-gradient(circle at top, rgba(255,230,184,0.16), transparent 60%),
+        radial-gradient(circle at bottom, rgba(167,214,255,0.18), transparent 65%),
+        radial-gradient(circle at center, rgba(19, 13, 60,0.96), #050415);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .orb {
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      margin: 12px auto 10px;
+      background:
+        radial-gradient(circle at 20% 0, #fff9de, transparent 55%),
+        radial-gradient(circle at 80% 100%, #ffcfff, #8fd8ff),
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,0.25), transparent 70%);
+      position: relative;
+      box-shadow:
+        0 0 35px rgba(255,249,222,0.5),
+        0 0 80px rgba(167,214,255,0.45);
+    }
+
+    .orb-ring {
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255,255,255,0.55);
+      opacity: 0.8;
+    }
+
+    .orb-dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 18px rgba(255,255,255,0.95);
+      top: 18px;
+      right: 40px;
+    }
+
+    .hero-visual-text {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .section {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 18px 16px 15px;
+      backdrop-filter: blur(18px);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 17px;
+    }
+
+    .section-title span {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .section-header p {
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 420px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .list li {
+      padding: 8px 9px;
+      border-radius: var(--radius-md);
+      background: var(--glass);
+      border: 1px solid rgba(125,118,214,0.9);
+      color: var(--muted);
+    }
+
+    .list strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 2px;
+      color: var(--text);
+    }
+
+    .note {
+      font-size: 12px;
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
+      background:
+        radial-gradient(circle at top left, rgba(255,230,184,0.1), transparent 70%),
+        radial-gradient(circle at bottom right, rgba(167,214,255,0.12), transparent 70%),
+        rgba(10, 8, 40, 0.96);
+      border: 1px solid rgba(247,180,255,0.75);
+      color: var(--muted);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(147,133,230,0.9);
+      background: rgba(9, 7, 32, 0.98);
+      color: var(--muted);
+    }
+
+    .timeline {
+      list-style: none;
+      font-size: 13px;
+      border-left: 1px solid rgba(147,133,230,0.7);
+      margin-left: 4px;
+      padding-left: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .timeline li::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent3);
+      border: 2px solid #1b1020;
+      position: relative;
+      left: -17px;
+      top: 10px;
+      display: inline-block;
+    }
+
+    .contact-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .contact-item {
+      padding: 7px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--glass);
+      border: 1px solid rgba(121,108,199,0.9);
+      color: var(--muted);
+    }
+
+    .contact-item strong a { color: var(--accent); }
+
+    footer {
+      margin-top: 24px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 840px) {
+      header { flex-direction: column; align-items: flex-start; }
+      .hero { grid-template-columns: minmax(0, 1fr); }
+      .hero-visual { order: -1; }
+    }
+
+    @media (max-width: 640px) {
+      .page { padding-inline: 14px; }
+      .section { padding-inline: 13px; }
+      .two-col { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body class="lang-tr">
+  <div class="stars"></div>
+
+  <div class="page">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">★</div>
+        <div class="brand-text">
+          <strong>OTORIUMNİSAN</strong>
+          <span class="tr">duygusal şiddet & kalp alanı</span>
+          <span class="en">emotional abuse awareness & heart space</span>
+        </div>
+      </div>
+      <nav>
+        <a href="#hakkinda">
+          <span class="tr">Hakkında</span>
+          <span class="en">About</span>
+        </a>
+        <a href="#seanslar">
+          <span class="tr">Alan & içerikler</span>
+          <span class="en">The space & content</span>
+        </a>
+        <a href="#yolculuk">
+          <span class="tr">Yolculuk</span>
+          <span class="en">Journey</span>
+        </a>
+        <a href="#iletisim">
+          <span class="tr">İletişim</span>
+          <span class="en">Contact</span>
+        </a>
+
+        <div class="lang-switch">
+          <button class="lang-btn active" data-lang="tr">TR</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div>
+        <div class="hero-badge">
+          <span class="badge-dot"></span>
+          <span class="tr">görünmeyen duygular · yıldızlı gökyüzü</span>
+          <span class="en">unseen emotions · starry sky</span>
+        </div>
+
+        <h1 class="tr">
+          Kalbin susturulduğunda<br>
+          <span>içindeki sesi</span> sana geri hatırlatan bir alan.
+        </h1>
+        <h1 class="en">
+          When your heart has been silenced,<br>
+          a space that gently brings <span>your inner voice</span> back to you.
+        </h1>
+
+        <p class="hero-sub tr">
+          otoriumnisan; duygusal şiddeti, görünmez sınır ihlallerini ve  
+          “abartıyorsun” denilen acıları, yıldızlı bir gökyüzü fonunda anlatır.  
+          Hem mistik, hem çok gerçek.
+        </p>
+        <p class="hero-sub en">
+          otoriumnisan speaks about emotional abuse, invisible boundary violations  
+          and the pain that gets called “you’re exaggerating” — all under a starry sky.  
+          Both mystical and very real.
+        </p>
+
+        <div class="hero-tags">
+          <div class="hero-tag">
+            <span class="tr">duygusal şiddet farkındalığı</span>
+            <span class="en">emotional abuse awareness</span>
+          </div>
+          <div class="hero-tag">
+            <span class="tr">kalp + gölge çalışması</span>
+            <span class="en">heart + shadow work</span>
+          </div>
+          <div class="hero-tag">
+            <span class="tr">yıldızlı gökyüzü anlatısı</span>
+            <span class="en">starry sky storytelling</span>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn-primary" href="https://www.instagram.com/otoriumnisan" target="_blank" rel="noopener">
+            <span class="tr">Instagram alanına git</span>
+            <span class="en">Go to Instagram space</span>
+            <span>↗</span>
+          </a>
+          <a class="btn-ghost" href="#yolculuk">
+            <span class="tr">İçsel yolculuğa bak</span>
+            <span class="en">See the inner journey</span>
+          </a>
+        </div>
+
+        <p class="hero-note tr">
+          Bu alan terapi değildir; hissetmek, fark etmek ve kendini ciddiye almak içindir.
+        </p>
+        <p class="hero-note en">
+          This space is not therapy; it is for feeling, noticing and taking yourself seriously.
+        </p>
+      </div>
+
+      <div class="hero-visual">
+        <div class="orb">
+          <div class="orb-ring"></div>
+          <div class="orb-dot"></div>
+        </div>
+        <div class="hero-visual-text tr">
+          Yıllarca “sen abartıyorsun” dendiğinde, kendi gökyüzünü bile sorguluyorsun.  
+          Bu alan, “hayır, hissettiklerin gerçek” diyen iç sesini yeniden duyman için.
+        </div>
+        <div class="hero-visual-text en">
+          When you hear “you’re exaggerating” for years, you even doubt your own sky.  
+          This space is here so you can hear the inner voice that says “no, what you feel is real.”
+        </div>
+      </div>
+    </section>
+
+    <main>
+      <!-- HAKKINDA -->
+      <section id="hakkinda" class="section">
+        <div class="section-header">
+          <div class="section-title">
+            <span class="tr">Hakkında</span>
+            <span class="en">About</span>
+            <div class="tr">Bu alan ne için var?</div>
+            <div class="en">What is this space for?</div>
+          </div>
+          <p class="tr">
+            “Belki de sorun bendedir.” cümlesini çok kullandıysan,  
+            yıldızlı bir gökyüzüne bakıp içinden “ben ne yaşıyorum?” dediysen,  
+            buradaki cümleler senin için yazıldı.
+          </p>
+          <p class="en">
+            If you use the sentence “maybe the problem is me” too often,  
+            if you’ve looked at a starry sky and quietly asked “what am I even living?”,  
+            the words here were written with you in mind.
+          </p>
+        </div>
+        <div class="two-col">
+          <ul class="list">
+            <li>
+              <strong class="tr">Duygu + bilinç:</strong>
+              <strong class="en">Emotion + awareness:</strong>
+              <span class="tr">
+                “Hissettiğim şeyin adı ne?” diye soran tarafın için;  
+                kalbinin yaşadığını, zihninin anlayacağı bir dile çeviren cümleler.
+              </span>
+              <span class="en">
+                For the part of you that asks “what is the name of what I feel?” —  
+                words that translate what your heart lives into a language your mind can understand.
+              </span>
+            </li>
+            <li>
+              <strong class="tr">Duygusal şiddet dili:</strong>
+              <strong class="en">The language of emotional abuse:</strong>
+              <span class="tr">
+                “Abartıyorsun”, “Kim inanır sana?”, “Hep sen sorun çıkarıyorsun” gibi  
+                cümlelerin ardındaki görünmez şiddeti görünür kılmak.
+              </span>
+              <span class="en">
+                Making visible the invisible violence behind phrases like  
+                “You’re exaggerating”, “Who would believe you?”, “You’re always the problem.”
+              </span>
+            </li>
+            <li>
+              <strong class="tr">Gökyüzü metaforu:</strong>
+              <strong class="en">The sky as a metaphor:</strong>
+              <span class="tr">
+                Yıldızlı gökyüzü hem karanlığı hem ışığı aynı anda taşır.  
+                Senin de içinde aynı anda var olabilen gölge ve ışık yanını anlatmak için burada.
+              </span>
+              <span class="en">
+                A starry sky holds both darkness and light at once.  
+                It’s here to mirror the shadow and the light that can exist within you at the same time.
+              </span>
+            </li>
+          </ul>
+          <div class="note tr">
+            Burada okudukların, “nasıl olman gerektiği” ile ilgili bir kural listesi değil.  
+            Sadece, “belki de ben delirmedim, gerçekten bir şeyler oldu” diyebilmen için  
+            bırakılmış küçük işaretler.
+          </div>
+          <div class="note en">
+            What you read here is not a list of rules about “how you should be”.  
+            They are small markers left so you can say,  
+            “maybe I’m not crazy, something really did happen to me.”
+          </div>
+        </div>
+      </section>
+
+      <!-- ALAN & İÇERİKLER -->
+      <section id="seanslar" class="section">
+        <div class="section-header">
+          <div class="section-title">
+            <span class="tr">Alan</span>
+            <span class="en">The space</span>
+            <div class="tr">Bu alanda neler görebilirsin?</div>
+            <div class="en">What can you find here?</div>
+          </div>
+          <p class="tr">
+            Şimdilik bu alan bir “içerik ve farkındalık alanı”.  
+            İleride istersen seanslara, atölyelere veya seri paylaşımlara dönüşebilir.
+          </p>
+          <p class="en">
+            For now, this is a space of content and awareness.  
+            Later, if you wish, it may turn into sessions, workshops or series of posts.
+          </p>
+        </div>
+        <div class="two-col">
+          <ul class="list">
+            <li>
+              <strong class="tr">1 • Duygusal şiddet hikâyeleri</strong>
+              <strong class="en">1 • Stories of emotional abuse</strong>
+              <span class="tr">
+                “Aslında hiçbir şey yapmadım ki” diyenlerin gölgesinde kalmış  
+                hikâyelerini, semboller ve cümlelerle anlatan paylaşımlar.
+              </span>
+              <span class="en">
+                Posts that tell, through symbols and words, the stories hidden in the shadow of  
+                “I mean, I didn’t really do anything to deserve this.”
+              </span>
+              <div class="pill-row">
+                <div class="pill">
+                  <span class="tr">gaslighting</span>
+                  <span class="en">gaslighting</span>
+                </div>
+                <div class="pill">
+                  <span class="tr">sınır ihlalleri</span>
+                  <span class="en">boundary violations</span>
+                </div>
+              </div>
+            </li>
+            <li>
+              <strong class="tr">2 • Kalp alanı notları</strong>
+              <strong class="en">2 • Heart space notes</strong>
+              <span class="tr">
+                Bir yandan kırılıp, bir yandan hâlâ seven kalbin için yazılmış kısa notlar.  
+                Hem sınır koymayı hem yumuşak kalmayı aynı anda konuşan mini yazılar.
+              </span>
+              <span class="en">
+                Short notes written for a heart that is both broken and still loving.  
+                Tiny texts that speak about setting boundaries and staying soft at the same time.
+              </span>
+              <div class="pill-row">
+                <div class="pill">
+                  <span class="tr">kalp günlüğü</span>
+                  <span class="en">heart journal</span>
+                </div>
+                <div class="pill">
+                  <span class="tr">kendine şefkat</span>
+                  <span class="en">self-compassion</span>
+                </div>
+              </div>
+            </li>
+            <li>
+              <strong class="tr">3 • Yıldızlı gökyüzü ritüelleri</strong>
+              <strong class="en">3 • Starry sky rituals</strong>
+              <span class="tr">
+                Gece gökyüzüne bakarken kendine sorabileceğin sorular,  
+                küçük niyetler ve minik içsel ritüel fikirleri.
+              </span>
+              <span class="en">
+                Questions you can ask yourself under the night sky,  
+                small intentions and gentle inner ritual ideas.
+              </span>
+              <div class="pill-row">
+                <div class="pill">
+                  <span class="tr">gece defteri</span>
+                  <span class="en">night journal</span>
+                </div>
+                <div class="pill">
+                  <span class="tr">niyet cümleleri</span>
+                  <span class="en">intention phrases</span>
+                </div>
+              </div>
+            </li>
+          </ul>
+          <div class="note tr">
+            Bu bölüm, seninle birlikte şekillenebilir.  
+            Zamanla; seri postlar, hikâye dizileri, belki de rehberlik alanlarına dönüşebilir.  
+            Şimdilik sadece, sessizce yanına oturmayı seçiyor.
+          </div>
+          <div class="note en">
+            This part can evolve together with you.  
+            Over time, it may become series of posts, story collections or guided spaces.  
+            For now, it simply chooses to sit quietly beside you.
+          </div>
+        </div>
+      </section>
+
+      <!-- YOLCULUK -->
+      <section id="yolculuk" class="section">
+        <div class="section-header">
+          <div class="section-title">
+            <span class="tr">Yolculuk</span>
+            <span class="en">Journey</span>
+            <div class="tr">İçsel sürecin yıldızlı hali</div>
+            <div class="en">The starry side of your inner journey</div>
+          </div>
+          <p class="tr">
+            İç yolculuk bazen karmakarışık hissettirebilir.  
+            Burada onu dört basit evreyle anlatıyoruz:
+          </p>
+          <p class="en">
+            The inner journey can feel chaotic at times.  
+            Here, we describe it through four simple phases:
+          </p>
+        </div>
+        <div class="two-col">
+          <ul class="timeline">
+            <li>
+              <strong class="tr">1 • Fark etme (ilk kıvılcım)</strong><br>
+              <strong class="en">1 • Noticing (the first spark)</strong><br>
+              <span class="tr">
+                “Bana iyi gelmeyen bir şeyler var.” dediğin an.  
+                Henüz her şey karanlık ama ufukta minik bir ışık belirmiş gibi.
+              </span>
+              <span class="en">
+                The moment you say, “Something here is not good for me.”  
+                Everything is still dark, but a tiny light appears on the horizon.
+              </span>
+            </li>
+            <li>
+              <strong class="tr">2 • İsim verme (takımyıldız)</strong><br>
+              <strong class="en">2 • Naming (constellation)</strong><br>
+              <span class="tr">
+                “Bu duygusal şiddet.”, “Bu manipülasyon.” diyebildiğin an.  
+                Gökyüzündeki tek tek yıldızlar, bir takımyıldıza dönüşür.
+              </span>
+              <span class="en">
+                The moment you can say, “This is emotional abuse.”, “This is manipulation.”  
+                Single stars in the sky turn into a recognizable constellation.
+              </span>
+            </li>
+            <li>
+              <strong class="tr">3 • Kabul (geceyi sahiplenmek)</strong><br>
+              <strong class="en">3 • Acceptance (owning the night)</strong><br>
+              <span class="tr">
+                “Evet, bunlar benim başıma geldi.” cümlesiyle gelen ağırlık ve hafiflik.  
+                Karanlığa sırtını dönmek yerine, eline küçük bir fener almak gibi.
+              </span>
+              <span class="en">
+                The heaviness and lightness that come with, “Yes, this happened to me.”  
+                Instead of turning your back on the dark, you take a small lantern in your hand.
+              </span>
+            </li>
+            <li>
+              <strong class="tr">4 • Adım (yeni rota)</strong><br>
+              <strong class="en">4 • Step (new route)</strong><br>
+              <span class="tr">
+                Bir mesaj, bir “hayır”, bir randevu, bir vedalaşma…  
+                Çok küçük görünen ama tüm yönü değiştirebilen adımlar.
+              </span>
+              <span class="en">
+                A message, a “no”, an appointment, a goodbye…  
+                Steps that look small but can change the whole direction.
+              </span>
+            </li>
+          </ul>
+          <div class="note tr">
+            Bazen aynı yere geri dönmüş gibi hissedebilirsin.  
+            Bu, yolculuğun boşa gittiği anlamına gelmez.  
+            Tıpkı gezegenlerin gökyüzünde geri gidiyormuş gibi görünmesi,  
+            ama aslında kendi yörüngesinde kalmaya devam etmesi gibi.
+          </div>
+          <div class="note en">
+            Sometimes you may feel like you’ve come back to the same place.  
+            That doesn’t mean your journey was for nothing.  
+            Just like planets seem to move backwards in the sky,  
+            while actually staying on their own orbit.
+          </div>
+        </div>
+      </section>
+
+      <!-- İLETİŞİM -->
+      <section id="iletisim" class="section">
+        <div class="section-header">
+          <div class="section-title">
+            <span class="tr">İletişim</span>
+            <span class="en">Contact</span>
+            <div class="tr">Bağlantı kurmak istersen</div>
+            <div class="en">If you’d like to connect</div>
+          </div>
+          <p class="tr">
+            Bu alanla bağ kurduysan, içerikleri takip etmek veya destek olmak istersen:
+          </p>
+          <p class="en">
+            If you feel connected to this space and want to follow or support the work:
+          </p>
+        </div>
+        <div class="contact-row">
+          <div class="contact-item">
+            <span class="tr">Instagram:</span>
+            <span class="en">Instagram:</span>
+            <strong>
+              <a href="https://www.instagram.com/otoriumnisan" target="_blank" rel="noopener">
+                @otoriumnisan
+              </a>
+            </strong>
+          </div>
+          <div class="contact-item">
+            <span class="tr">E-posta:</span>
+            <span class="en">E-mail:</span>
+            <strong>
+              <a href="mailto:otoriumnisan@gmail.com">otoriumnisan@gmail.com</a>
+            </strong>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span class="tr">
+        © <span id="year"></span> otoriumnisan · yıldızlı gökyüzü altında kalbini ciddiye al
+      </span>
+      <span class="en">
+        © <span id="year-en"></span> otoriumnisan · under the starry sky, take your heart seriously
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    // Yıl
+    var y = new Date().getFullYear();
+    document.getElementById("year").textContent = y;
+    document.getElementById("year-en").textContent = y;
+
+    // Dil ayarı
+    function setLang(lang) {
+      if (lang !== 'tr' && lang !== 'en') lang = 'tr';
+      document.body.classList.remove('lang-tr', 'lang-en');
+      document.body.classList.add('lang-' + lang);
+      document.documentElement.setAttribute('lang', lang === 'tr' ? 'tr' : 'en');
+      localStorage.setItem('siteLang', lang);
+
+      document.querySelectorAll('.lang-btn').forEach(function(btn) {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+    }
+
+    // Başlangıç dili: localStorage > browser dili > TR
+    (function initLang() {
+      var stored = localStorage.getItem('siteLang');
+      var browser = navigator.language || navigator.userLanguage || 'tr';
+      var initial = stored || (browser.toLowerCase().startsWith('tr') ? 'tr' : 'en');
+      setLang(initial);
+    })();
+
+    // Butonlar
+    document.querySelectorAll('.lang-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        setLang(btn.dataset.lang);
+      });
+    });
+  </script>
+</body>
+</html>
